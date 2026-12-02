@@ -76,6 +76,7 @@ const CheckoutPage = () => {
       // !totalFee ||
       !city
     ) {
+      alert('Your delivery address is empty!')
       window.location.href = "/delivery";
     }
   }, [email, address, deliveryFee, fullName, phone, state, totalFee, city]);

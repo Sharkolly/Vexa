@@ -28,6 +28,7 @@ const Profile = lazy(() => import("./pages/Profile"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const RedirectRoute = lazy(() => import("../components/RedirectRoute"));
 import Loader from "../components/Loader";
+import PaymentSuccess from "./pages/PaymentSuccess";
 
 function App() {
   const router = createBrowserRouter(
@@ -91,6 +92,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <Delivery />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/payment-callback"
+            element={
+              <ProtectedRoute>
+                <PaymentSuccess />
               </ProtectedRoute>
             }
           />

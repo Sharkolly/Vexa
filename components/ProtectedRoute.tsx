@@ -20,10 +20,11 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
           localStorage.removeItem("token");
           navigate(`/login?redirect=${encodeURIComponent(pathname)}`);
         }
+
       } catch (err) {
         if (err) {
-          localStorage.removeItem("token");
           navigate(`/login?redirect=${encodeURIComponent(pathname)}`);
+          localStorage.removeItem("token");
         }
       } finally {
         setLoading(false); // done loading
