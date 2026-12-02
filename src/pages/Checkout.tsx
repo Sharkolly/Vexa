@@ -45,12 +45,19 @@ const CheckoutPage = () => {
         },
       );
 
-      window.location.href = response.data.authorization_url;
+      window.open(
+        response.data.authorization_url,
+        "_blank",
+        "noopener,noreferrer",
+      );
     } catch (error) {
-      console.log(error);
-      // alert(
-      //   error.response?.data?.message || "Payment could not be initialized",
-      // );
+      const paymentError = error as {
+        response?: { data?: { message?: string } };
+      };
+      alert(
+        paymentError.response?.data?.message ||
+          "Payment could not be initialized",
+      );
     }
   };
 
@@ -76,7 +83,7 @@ const CheckoutPage = () => {
       // !totalFee ||
       !city
     ) {
-      alert('Your delivery address is empty!')
+      alert("Your delivery address is empty!");
       window.location.href = "/delivery";
     }
   }, [email, address, deliveryFee, fullName, phone, state, totalFee, city]);
@@ -306,6 +313,3 @@ const CheckoutPage = () => {
 };
 
 export default CheckoutPage;
-
-
-

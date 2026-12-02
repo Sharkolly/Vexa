@@ -67,13 +67,9 @@ const PaymentCallback = () => {
       );
 
       const result = response.data;
-
-      // Your backend should return the actual Paystack status.
       const status = result.message;
 
-      console.log(status);
-      console.log(response);
-
+      
       switch (status?.toLowerCase()) {
         case "success":
           setPaymentStatus("success");
