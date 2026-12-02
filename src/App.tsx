@@ -95,6 +95,8 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/cart" element={<Cart />} />
+        </Route>
           <Route
             path="/payment-callback"
             element={
@@ -103,12 +105,10 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/cart" element={<Cart />} />
-        </Route>
       </Route>,
     ),
   );
-
+// http://localhost:5174/payment-callback?trxref=FEXA-6b1051a97e64cc24baf75558&reference=FEXA-6b1051a97e64cc24baf75558
   return (
     <Suspense fallback={<Loader />}>
       <RouterProvider router={router} />
