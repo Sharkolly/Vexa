@@ -25,6 +25,7 @@ const Shop = lazy(() => import("./pages/Shop"));
 const VendorProduct = lazy(() => import("./pages/VendorProduct"));
 // const VendorProduct2 = lazy(() => import("./pages/VendorProduct2"));
 const Profile = lazy(() => import("./pages/Profile"));
+const SuccessfulOrdersPage = lazy(() => import("./pages/Order"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const RedirectRoute = lazy(() => import("../components/RedirectRoute"));
 import Loader from "../components/Loader";
@@ -92,6 +93,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <Delivery />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/order"
+            element={
+              <ProtectedRoute>
+                <SuccessfulOrdersPage/>
               </ProtectedRoute>
             }
           />

@@ -89,7 +89,7 @@ const List = ({
                 />
               </Link>
 
-              <span className="absolute top-3 right-3 sm:top-3 sm:right-3 bg-rose-500 text-white text-[10px] font-extrabold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full uppercase tracking-wider shadow-sm">
+              <span className="absolute hidden top-3 right-3 sm:top-3 sm:right-3 bg-rose-500 text-white text-[10px] font-extrabold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full uppercase tracking-wider shadow-sm">
                 -25% OFF
               </span>
 

@@ -552,7 +552,13 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   { label: "Under ₦10k", min: 0, max: 10000 },
                   { label: "₦10k - ₦50k", min: 10000, max: 50000 },
                   { label: "₦50k - ₦200k", min: 50000, max: 200000 },
-                ].map((preset) => (
+                  { label: "₦200k - ₦500k", min: 200000, max: 500000 },
+                  { label: "₦500k - ₦1M", min: 500000, max: 1000000 },
+                  { label: "₦1M - ₦5M", min: 1000000, max: 5000000 },
+                  { label: "₦5M - ₦20M", min: 5000000, max: 20000000 },
+                  { label: "₦20M - ₦100M", min: 20000000, max: 100000000 },
+                  { label: "₦100M - ₦1B", min: 100000000, max: 1000000000 },
+                  ].map((preset) => (
                   <button
                     key={preset.label}
                     type="button"
@@ -570,7 +576,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
           )}
         </div>
 
-        <div className="border-b border-gray-200 py-3">
+        <div className="border-b hidden border-gray-200 py-3">
           <button
             type="button"
             onClick={() => toggleSection("brands")}
