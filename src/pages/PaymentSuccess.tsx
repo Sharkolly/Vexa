@@ -74,9 +74,10 @@ const PaymentCallback = () => {
         case "success":
           setPaymentStatus("success");
           break;
-
-        case "paid":
-          setPaymentStatus("paid");
+          
+          case "paid":
+            // setPaymentStatus("paid");
+            setPaymentStatus("success");
           break;
 
         case "pending":
