@@ -237,7 +237,7 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
   orders: propOrders,
   apiEndpoint,
 //   onContinueShopping,
-  continueShoppingHref = "/",
+//   continueShoppingHref = "/",
 }) => {
   const hasExplicitOrdersProp = propOrders !== undefined;
 
