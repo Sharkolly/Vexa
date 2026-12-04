@@ -311,7 +311,7 @@ const Profile = (): React.JSX.Element => {
                 </div>
 
       <div className="space-y-4">
-  {orders.map((order) => (
+  {orders.slice(0,6).map((order) => (
     <div
       key={order._id ?? order.id}
       className="p-5 border border-slate-200/80 rounded-2xl hover:border-slate-300 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
