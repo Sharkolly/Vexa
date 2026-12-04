@@ -53,9 +53,7 @@ type VendorDetailsAndProduct = {
 const VendorProduct: React.FC = () => {
   const { id, businessName } = useParams<{ id: string, businessName: string }>();
 
-  const { data } = useQueryProduct(`/admin/vendor/${id}/${businessName}`);
-
-  console.log(data);
+  const { data } = useQueryProduct(`/vendor/${id}/${businessName}`);
 
   const adminDetailsAndProduct: VendorDetailsAndProduct | null = data?.data || null;
 
