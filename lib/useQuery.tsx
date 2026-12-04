@@ -80,11 +80,11 @@ export const useQueryUserFunction = () => {
 };
 
 export const useQueryProduct = (url: string, queryKey?: string) => {
-  const { data, error, isLoading, refetch } = useQuery({
+  const { data, error, isLoading, refetch, isError, isFetching } = useQuery({
     queryKey: ["products", queryKey ?? url],
     queryFn: getRequest,
   });
-  return { data, error, refetch, isLoading };
+  return { data, error, refetch, isLoading, isError, isFetching };
 };
 // // get single product
 // export const useQueryAllProduct = (url: string) => {

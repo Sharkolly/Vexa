@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import axios from "axios";
 import {
   CheckCircle2,
@@ -9,12 +9,27 @@ import {
   ChevronUp,
   ShoppingBag,
   Receipt,
+  RefreshCw,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useQueryProduct } from "../../lib/useQuery";
+export interface PopulatedProductRef {
+  _id: string;
+  name?: string;
+  images?: string[];
+  slug?: string;
+}
+
+export interface PopulatedVendorRef {
+  _id: string;
+  name?: string;
+  businessName?: string;
+}
 
 export interface OrderItemRecord {
-  product?: string;
-  vendor?: string;
+  _id?: string;
+  product?: string | PopulatedProductRef | null;
+  vendor?: string | PopulatedVendorRef | null;
   category?: string;
   subCategory?: string;
   name: string;
@@ -52,149 +67,9 @@ export interface OrderRecord {
   updatedAt?: string;
 }
 
-const DUMMY_SUCCESSFUL_ORDERS: OrderRecord[] = [
-  {
-    _id: "ord_fexa_1001",
-    customer: "usr_mofe_01",
-    deliveryDetails: {
-      fullName: "Mofeoluwa Adesanya",
-      email: "mofeoluwa@example.com",
-      phone: 8035439642,
-      address: "14 Admiralty Way, Lekki Phase 1",
-      city: "Lagos",
-      state: "Lagos",
-      country: "Nigeria",
-    },
-    items: [
-      {
-        product: "prod_anc_01",
-        vendor: "vnd_tech_01",
-        category: "Electronics",
-        subCategory: "Audio",
-        name: "Oraimo SpaceBuds Wireless Earbuds",
-        price: 28500,
-        quantity: 1,
-      },
-      {
-        product: "prod_pwr_02",
-        vendor: "vnd_tech_01",
-        category: "Electronics",
-        subCategory: "Power",
-        name: "20,000mAh Fast Charge Power Bank",
-        price: 24000,
-        quantity: 1,
-      },
-    ],
-    total: 52500,
-    paymentReference: "PS_FEXA_98472101",
-    paymentStatus: "paid",
-    orderStatus: "delivered",
-    createdAt: "2026-11-28T14:22:00.000Z",
-  },
-  {
-    _id: "ord_fexa_1002",
-    customer: "usr_mofe_01",
-    deliveryDetails: {
-      fullName: "Mofeoluwa Adesanya",
-      email: "mofeoluwa@example.com",
-      phone: 8035439642,
-      address: "14 Admiralty Way, Lekki Phase 1",
-      city: "Lagos",
-      state: "Lagos",
-      country: "Nigeria",
-    },
-    items: [
-      {
-        product: "prod_acc_09",
-        vendor: "vnd_auto_02",
-        category: "Auto & Tech",
-        subCategory: "Car Accessories",
-        name: "Magnetic Dashboard Car Mount & Charger",
-        price: 18500,
-        quantity: 2,
-      },
-    ],
-    total: 37000,
-    paymentReference: "PS_FEXA_98472154",
-    paymentStatus: "paid",
-    orderStatus: "shipped",
-    createdAt: "2026-12-01T09:15:00.000Z",
-  },
-  {
-    _id: "ord_fexa_1003",
-    customer: "usr_mofe_01",
-    deliveryDetails: {
-      fullName: "Mofeoluwa Adesanya",
-      email: "mofeoluwa@example.com",
-      phone: 8035439642,
-      address: "14 Admiralty Way, Lekki Phase 1",
-      city: "Lagos",
-      state: "Lagos",
-      country: "Nigeria",
-    },
-    items: [
-      {
-        product: "prod_fsh_14",
-        vendor: "vnd_style_03",
-        category: "Fashion",
-        subCategory: "Footwear",
-        name: "Classic Suede Loafers (Size 43)",
-        price: 45000,
-        quantity: 1,
-      },
-      {
-        product: "prod_fsh_22",
-        vendor: "vnd_style_03",
-        category: "Fashion",
-        subCategory: "Accessories",
-        name: "Woven Leather Belt",
-        price: 12000,
-        quantity: 1,
-      },
-    ],
-    total: 57000,
-    paymentReference: "PS_FEXA_98472289",
-    paymentStatus: "paid",
-    orderStatus: "processing",
-    createdAt: "2026-12-02T17:45:00.000Z",
-  },
-  {
-    _id: "ord_fexa_1004",
-    customer: "usr_mofe_01",
-    deliveryDetails: {
-      fullName: "Mofeoluwa Adesanya",
-      email: "mofeoluwa@example.com",
-      phone: 8035439642,
-      address: "14 Admiralty Way, Lekki Phase 1",
-      city: "Lagos",
-      state: "Lagos",
-      country: "Nigeria",
-    },
-    items: [
-      {
-        product: "prod_dsk_07",
-        vendor: "vnd_tech_01",
-        category: "Workspace",
-        subCategory: "Peripherals",
-        name: "Mechanical Compact Wireless Keyboard",
-        price: 64000,
-        quantity: 1,
-      },
-    ],
-    total: 64000,
-    paymentReference: "PS_FEXA_98472410",
-    paymentStatus: "paid",
-    orderStatus: "processing",
-    createdAt: "2026-12-03T07:50:00.000Z",
-  },
-];
-
 export interface SuccessfulOrdersPageProps {
-  /** Pass an array (including [] for empty state). When undefined, falls back to dummy orders unless `apiEndpoint` is provided. */
-  orders?: OrderRecord[] | null;
-  apiEndpoint?: string;
-  onContinueShopping?: () => void;
-  continueShoppingHref?: string;
+  endpoint?: string;
+  shopPath?: string;
 }
 
 function formatNaira(amount: number): string {
@@ -233,77 +108,71 @@ function getOrderStatusBadgeClasses(status: OrderRecord["orderStatus"]): string 
   }
 }
 
-export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
-  orders: propOrders,
-  apiEndpoint,
-//   onContinueShopping,
-//   continueShoppingHref = "/",
-}) => {
-  const hasExplicitOrdersProp = propOrders !== undefined;
+function getVendorDisplayName(vendor: OrderItemRecord["vendor"]): string | null {
+  if (!vendor || typeof vendor === "string") return null;
+  return vendor.businessName || vendor.name || null;
+}
 
-  const [fetchResult, setFetchResult] = useState<{
-    endpoint: string | null;
-    orders: OrderRecord[];
-    error: string | null;
-  }>({ endpoint: null, orders: [], error: null });
+function getItemKey(item: OrderItemRecord, fallbackIndex: number): string {
+  if (item._id) return item._id;
+  if (typeof item.product === "string") return `${item.product}-${fallbackIndex}`;
+  if (item.product && typeof item.product === "object" && item.product._id) {
+    return `${item.product._id}-${fallbackIndex}`;
+  }
+  return `${item.name}-${fallbackIndex}`;
+}
+
+function extractOrdersFromQueryData(raw: unknown): OrderRecord[] {
+  if (Array.isArray(raw)) return raw as OrderRecord[];
+  if (raw && typeof raw === "object") {
+    const obj = raw as {
+      orders?: unknown;
+      data?: unknown;
+    };
+    if (Array.isArray(obj.orders)) return obj.orders as OrderRecord[];
+    if (Array.isArray(obj.data)) return obj.data as OrderRecord[];
+    if (obj.data && typeof obj.data === "object") {
+      const nested = obj.data as { orders?: unknown };
+      if (Array.isArray(nested.orders)) return nested.orders as OrderRecord[];
+    }
+  }
+  return [];
+}
+
+function extractBackendTotalSpent(raw: unknown): number | null {
+  if (raw && typeof raw === "object") {
+    const obj = raw as { totalSpent?: unknown; data?: { totalSpent?: unknown } };
+    if (typeof obj.totalSpent === "number") return obj.totalSpent;
+    if (obj.data && typeof obj.data.totalSpent === "number") {
+      return obj.data.totalSpent;
+    }
+  }
+  return null;
+}
+
+export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
+  endpoint = "/products/order/successful",
+  shopPath = "/shop",
+}) => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [expandedOrderIds, setExpandedOrderIds] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    if (hasExplicitOrdersProp || !apiEndpoint) return;
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useQueryProduct(endpoint);
 
-    let active = true;
-
-    axios
-      .get<OrderRecord[] | { orders: OrderRecord[] }>(apiEndpoint, {
-        withCredentials: true,
-      })
-      .then((res) => {
-        if (!active) return;
-        const list = Array.isArray(res.data)
-          ? res.data
-          : Array.isArray(res.data?.orders)
-            ? res.data.orders
-            : [];
-        setFetchResult({ endpoint: apiEndpoint, orders: list, error: null });
-      })
-      .catch((err) => {
-        if (!active) return;
-        setFetchResult({
-          endpoint: apiEndpoint,
-          orders: [],
-          error:
-            err?.response?.data?.message ||
-            "Could not load your orders right now. Please try again.",
-        });
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [propOrders, hasExplicitOrdersProp, apiEndpoint]);
-
-  const loading =
-    !hasExplicitOrdersProp && Boolean(apiEndpoint) && fetchResult.endpoint !== apiEndpoint;
-  const error =
-    !hasExplicitOrdersProp && fetchResult.endpoint === apiEndpoint
-      ? fetchResult.error
-      : null;
-  const orders = hasExplicitOrdersProp
-    ? Array.isArray(propOrders)
-      ? propOrders
-      : []
-    : apiEndpoint
-      ? fetchResult.endpoint === apiEndpoint
-        ? fetchResult.orders
-        : []
-      : DUMMY_SUCCESSFUL_ORDERS;
-  const safeOrders = Array.isArray(orders) ? orders : [];
+  const orders = useMemo(() => extractOrdersFromQueryData(data), [data]);
+  const backendTotalSpent = useMemo(() => extractBackendTotalSpent(data), [data]);
 
   const successfulOrders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
-    return safeOrders
+    return orders
       .filter((order) => order && order.paymentStatus === "paid")
       .sort(
         (a, b) =>
@@ -321,25 +190,46 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
         const cityMatch = (order.deliveryDetails?.city ?? "")
           .toLowerCase()
           .includes(q);
-        return refMatch || itemMatch || cityMatch;
+        const stateMatch = (order.deliveryDetails?.state ?? "")
+          .toLowerCase()
+          .includes(q);
+        return refMatch || itemMatch || cityMatch || stateMatch;
       });
-  }, [safeOrders, searchQuery]);
+  }, [orders, searchQuery]);
 
-  const totalSpent = useMemo(
-    () =>
-      successfulOrders.reduce(
-        (sum, order) => sum + (Number(order.total) || 0),
-        0,
-      ),
-    [successfulOrders],
-  );
+  const totalSpent = useMemo(() => {
+    if (
+      !searchQuery.trim() &&
+      typeof backendTotalSpent === "number" &&
+      orders.length > 0
+    ) {
+      return backendTotalSpent;
+    }
+    return successfulOrders.reduce(
+      (sum, order) => sum + (Number(order.total) || 0),
+      0,
+    );
+  }, [backendTotalSpent, orders.length, successfulOrders, searchQuery]);
+
+  const errorMessage = useMemo(() => {
+    if (!isError) return null;
+    if (axios.isAxiosError(error)) {
+      return (
+        error.response?.data?.message ||
+        "Could not load your orders right now. Please try again."
+      );
+    }
+    return error instanceof Error
+      ? error.message
+      : "Could not load your orders right now. Please try again.";
+  }, [isError, error]);
 
   const toggleExpanded = (id: string) => {
     setExpandedOrderIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-8 mt-20 sm:px-6 lg:px-8">
+    <div className="mt-20 min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Header & Summary */}
         <div className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm">
@@ -357,24 +247,30 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
                 </p>
               </div>
 
-              {/* {onContinueShopping ? (
-                <button
-                  type="button"
-                  onClick={onContinueShopping}
-                  className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-xs transition hover:bg-emerald-50 cursor-pointer"
-                >
-                  <ShoppingBag className="h-4 w-4" />
-                  Continue Shopping
-                </button>
-              ) : ( */}
+              <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+                {typeof refetch === "function" && (
+                  <button
+                    type="button"
+                    onClick={() => refetch()}
+                    disabled={Boolean(isFetching)}
+                    title="Refresh orders"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-60 cursor-pointer"
+                  >
+                    <RefreshCw
+                      className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
+                    />
+                    Refresh
+                  </button>
+                )}
+
                 <Link
-                  to='/shop'
-                  className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-xs transition hover:bg-emerald-50"
+                  to={shopPath}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 shadow-xs transition hover:bg-emerald-50"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   Continue Shopping
                 </Link>
-              {/* )} */}
+              </div>
             </div>
           </div>
 
@@ -386,7 +282,7 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
                   Paid Orders
                 </p>
                 <p className="text-lg font-bold text-slate-900">
-                  {successfulOrders.length}
+                  {isLoading ? "—" : successfulOrders.length}
                 </p>
               </div>
               <div className="h-8 w-px bg-emerald-200" />
@@ -395,18 +291,19 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
                   Total Paid
                 </p>
                 <p className="text-lg font-bold text-emerald-700">
-                  {formatNaira(totalSpent)}
+                  {isLoading ? "—" : formatNaira(totalSpent)}
                 </p>
               </div>
             </div>
 
-            <div className="relative w-full md:w-72">
+            <div className="relative w-full hidden md:w-72">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
+                disabled
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                disabled={successfulOrders.length === 0 && !searchQuery}
+                // disabled={Boolean(isLoading) || (orders.length === 0 && !searchQuery)}
                 placeholder="Search reference, item, or city..."
                 className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
               />
@@ -415,7 +312,7 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
         </div>
 
         {/* Loading State */}
-        {loading && (
+        {isLoading && (
           <div className="space-y-4">
             {[1, 2, 3].map((n) => (
               <div
@@ -427,14 +324,24 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
         )}
 
         {/* Error State */}
-        {!loading && error && (
+        {!isLoading && isError && (
           <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-            <p className="text-sm font-semibold text-red-700">{error}</p>
+            <p className="text-sm font-semibold text-red-700">{errorMessage}</p>
+            {typeof refetch === "function" && (
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700 cursor-pointer"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Try Again
+              </button>
+            )}
           </div>
         )}
 
-        {/* Empty State (handles empty array or no search matches) */}
-        {!loading && !error && successfulOrders.length === 0 && (
+        {/* Empty State */}
+        {!isLoading && !isError && successfulOrders.length === 0 && (
           <div className="rounded-2xl border border-dashed border-emerald-200 bg-white px-6 py-14 text-center shadow-sm">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
               <Package className="h-7 w-7" />
@@ -456,20 +363,9 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
                 >
                   Clear Search
                 </button>
-              )
-            //    : onContinueShopping ? (
-            //     <button
-            //       type="button"
-            //       onClick={onContinueShopping}
-            //       className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 cursor-pointer"
-            //     >
-            //       <ShoppingBag className="h-4 w-4" />
-            //       Start Shopping
-            //     </button>
-            //   )
-               : (
+              ) : (
                 <Link
-                  to='/shop'
+                  to={shopPath}
                   className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
                 >
                   <ShoppingBag className="h-4 w-4" />
@@ -481,7 +377,7 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
         )}
 
         {/* Orders List */}
-        {!loading && !error && successfulOrders.length > 0 && (
+        {!isLoading && !isError && successfulOrders.length > 0 && (
           <div className="space-y-4">
             {successfulOrders.map((order) => {
               const items = Array.isArray(order.items) ? order.items : [];
@@ -562,12 +458,14 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
                   {/* Preview of Items */}
                   <div className="px-6 py-3.5">
                     {items.length === 0 ? (
-                      <p className="text-xs text-slate-400">No items recorded on this order.</p>
+                      <p className="text-xs text-slate-400">
+                        No items recorded on this order.
+                      </p>
                     ) : (
                       <div className="flex flex-wrap gap-2">
                         {items.map((item, idx) => (
                           <span
-                            key={item.product ?? `${item.name}-${idx}`}
+                            key={getItemKey(item, idx)}
                             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800"
                           >
                             <span className="font-semibold text-emerald-700">
@@ -592,19 +490,37 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
                           {items.map((item, idx) => {
                             const qty = Number(item.quantity) || 1;
                             const unitPrice = Number(item.price) || 0;
+                            const vendorName = getVendorDisplayName(item.vendor);
+                            const productImage =
+                              item.product &&
+                              typeof item.product === "object" &&
+                              Array.isArray(item.product.images)
+                                ? item.product.images[0]
+                                : undefined;
+
                             return (
                               <div
-                                key={item.product ?? `${item.name}-row-${idx}`}
+                                key={`${getItemKey(item, idx)}-row`}
                                 className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
                               >
-                                <div className="min-w-0">
-                                  <p className="truncate font-semibold text-slate-900">
-                                    {item.name}
-                                  </p>
-                                  <p className="text-xs text-slate-500">
-                                    {qty} × {formatNaira(unitPrice)}
-                                    {item.category ? ` • ${item.category}` : ""}
-                                  </p>
+                                <div className="flex min-w-0 items-center gap-3">
+                                  {productImage && (
+                                    <img
+                                      src={productImage}
+                                      alt={item.name}
+                                      className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover"
+                                    />
+                                  )}
+                                  <div className="min-w-0">
+                                    <p className="truncate font-semibold text-slate-900">
+                                      {item.name}
+                                    </p>
+                                    <p className="text-xs text-slate-500">
+                                      {qty} × {formatNaira(unitPrice)}
+                                      {item.category ? ` • ${item.category}` : ""}
+                                      {vendorName ? ` • Sold by ${vendorName}` : ""}
+                                    </p>
+                                  </div>
                                 </div>
                                 <p className="shrink-0 font-bold text-slate-900">
                                   {formatNaira(qty * unitPrice)}
@@ -639,7 +555,8 @@ export const SuccessfulOrdersPage: React.FC<SuccessfulOrdersPageProps> = ({
                           </p>
                           <p className="pt-1 text-xs text-slate-500">
                             {order.deliveryDetails?.email}
-                            {order.deliveryDetails?.email && order.deliveryDetails?.phone
+                            {order.deliveryDetails?.email &&
+                            order.deliveryDetails?.phone
                               ? " • "
                               : ""}
                             {order.deliveryDetails?.phone}
