@@ -4,6 +4,7 @@ import type { AxiosError } from "axios";
 
 import API from "../../../api/api";
 import { useAuthContextStore } from "../../../store/useAuthContext";
+import toast from "react-hot-toast";
 
 const SignUp = () => {
   const {
@@ -56,6 +57,14 @@ const SignUp = () => {
         status: boolean;
         type?: string;
       }>;
+
+        if (err.response?.status === 429) {
+              toast.error(
+                err.response?.data.message || "Too many requests. Try again later.",
+              );
+      
+              return;
+            }
 
       setError(err.response?.data?.type || "GENERAL");
       setMessage(

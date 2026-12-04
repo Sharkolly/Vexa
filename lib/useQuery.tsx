@@ -9,6 +9,7 @@ import { fetchProductsByCategory, getRequest } from "../api/get";
 
 import { AxiosError } from "axios";
 import API from "../api/api";
+import toast from "react-hot-toast";
 // import Swal from "sweetalert2";
 
 //get user
@@ -53,8 +54,8 @@ export const useQueryUserFunction = () => {
   const pathname = window.location.pathname;
 
   const disabledRoutes = ["/login", "/signup"];
-  
-  const enabled = !disabledRoutes.includes(pathname);  
+
+  const enabled = !disabledRoutes.includes(pathname);
 
   const { data, error, isLoading, refetch } = useQuery({
     queryKey: ["user"],
@@ -68,6 +69,13 @@ export const useQueryUserFunction = () => {
       } catch (error) {
         if (error) {
           const axiosError = error as AxiosError<{ message?: string }>;
+
+          if (error instanceof AxiosError && error.response?.status === 429) {
+            toast.error(
+              error.response?.data?.message ||
+                "Too many requests. Try again later.",
+            );
+          }
           return axiosError;
         }
       }
@@ -81,22 +89,24 @@ export const useQueryUserFunction = () => {
 
 export const useQueryProduct = (url: string, queryKey?: string) => {
   const { data, error, isLoading, refetch, isError, isFetching } = useQuery({
-    queryKey: ["products", queryKey ?? url],
-    queryFn: getRequest,
+    queryKey: ["products", queryKey ?? url] as [string, string],
+    queryFn: async (context) => {
+      try {
+        return await getRequest(context);
+      } catch (error: unknown) {
+        if (error instanceof AxiosError && error.response?.status === 429) {
+          toast.error(
+            error.response?.data?.message ||
+              "Too many requests. Try again later.",
+          );
+        }
+        // throw error;
+      }
+    },
   });
+
   return { data, error, refetch, isLoading, isError, isFetching };
 };
-// // get single product
-// export const useQueryAllProduct = (url: string) => {
-//   const { data, error, isLoading } = useQuery({
-//     queryKey: ["products", url],
-//     queryFn: getRequest,
-//   });
-//   return { data, error, isLoading };
-// };
-
-
-
 
 // export const useSearchProductPagination = (url: string) => {
 //   const {
@@ -117,21 +127,14 @@ export const useQueryProduct = (url: string, queryKey?: string) => {
 //   };
 // };
 
-
 export const useProductsByCategory = (
   category: string | undefined,
-  page: number
+  page: number,
 ) => {
-  const {
-    data,
-    isLoading,
-    isFetching,
-    isError,
-  } = useQuery({
+  const { data, isLoading, isFetching, isError } = useQuery({
     queryKey: ["products", category, page],
 
-    queryFn: () =>
-      fetchProductsByCategory(category ?? "", page),
+    queryFn: () => fetchProductsByCategory(category ?? "", page),
 
     enabled: !!category,
   });

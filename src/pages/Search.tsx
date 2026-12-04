@@ -19,6 +19,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import SearchNav from "../../components/ui/SearchNav";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import AppLoader from "../../components/AppLoader";
+import toast from "react-hot-toast";
 
 export const PlaceholderCard = () => (
   <div className="bg-white rounded-xl shadow-md overflow-hidden">
@@ -63,7 +64,7 @@ const Search = () => {
   );
 
   const subCategories = CategoryData?.data || [];
-  const [loadingSearch, setLoadingSearch ] = useState(false)
+  const [loadingSearch, setLoadingSearch] = useState(false);
 
   const handleSearch = useCallback(
     async (searchQuery: string) => {
@@ -71,15 +72,21 @@ const Search = () => {
         setLoadingSearch(true);
         const res = await API(
           `/products?search=${searchQuery.toLowerCase()}&page=${currentPage}&limit=${limit}`,
-        );        
+        );
         setSearchData(res.data || null);
         setCurrentPage(res.data?.currentPage || 1);
       } catch (error) {
         const errorMessage = error as AxiosError<{ message: string }>;
-        console.error(errorMessage.message);
-      }
-      finally {
-        setLoadingSearch(false)
+        if (errorMessage.response?.status === 429) {
+          toast.error(
+            errorMessage.response?.data.message ||
+              "Too many requests. Try again later.",
+          );
+
+          return;
+        }
+      } finally {
+        setLoadingSearch(false);
       }
     },
     [query, currentPage],
@@ -188,17 +195,17 @@ const Search = () => {
                 <div className="w-full rounded-xl border border-emerald-100 bg-white mb-7 p-4 sm:p-5 shadow-sm">
                   {/* Heading */}
 
-                  
                   <div className="flex items-center justify-between mb-3">
-                   {query &&  <h2 className="text-sm font-semibold text-gray-800">
-                      Search results
-                    </h2>
-
-
-                   }
-                  {query &&   <span className="rounded-full  bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                      FEXA
-                    </span>}
+                    {query && (
+                      <h2 className="text-sm font-semibold text-gray-800">
+                        Search results
+                      </h2>
+                    )}
+                    {query && (
+                      <span className="rounded-full  bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                        FEXA
+                      </span>
+                    )}
                   </div>
 
                   {/* Product count */}
@@ -207,12 +214,14 @@ const Search = () => {
                     products
                   </h1>
 
-                {query &&  <p className="mt-1 text-sm text-gray-500">
-                    Results for{" "}
-                    <span className="font-semibold text-gray-800">
-                      "{query}"
-                    </span>
-                  </p>}
+                  {query && (
+                    <p className="mt-1 text-sm text-gray-500">
+                      Results for{" "}
+                      <span className="font-semibold text-gray-800">
+                        "{query}"
+                      </span>
+                    </p>
+                  )}
 
                   <div className="my-4 border-t border-gray-100" />
 

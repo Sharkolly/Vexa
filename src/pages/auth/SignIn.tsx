@@ -16,6 +16,7 @@ import {
 } from "react-icons/io5";
 import { FcGoogle } from "react-icons/fc";
 import { FaApple } from "react-icons/fa";
+import { toast } from "react-hot-toast";
 
 const SignIn = () => {
   const { emailOnChange, passwordOnChange, email, password } =
@@ -57,8 +58,16 @@ const SignIn = () => {
     } catch (error: unknown) {
       const err = error as AxiosError<{
         message: string;
-        status: boolean;
+        status: number;
+        success: boolean;
       }>;
+      if (err.response?.status === 429) {
+        toast.error(
+          err.response?.data.message || "Too many requests. Try again later.",
+        );
+
+        return;
+      }
       setMessage({
         text:
           err.response?.data?.message ||
