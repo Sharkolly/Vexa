@@ -7,6 +7,7 @@ import { IoIosArrowRoundBack } from "react-icons/io";
 import { BiPurchaseTagAlt } from "react-icons/bi";
 import type { ProductType } from "../../types/product.types";
 import API from "../../api/api";
+import toast from "react-hot-toast";
 
 type RootState = {
   product: {
@@ -83,7 +84,7 @@ const CheckoutPage = () => {
       // !totalFee ||
       !city
     ) {
-      alert("Your delivery address is empty!");
+      toast.error("Your delivery address is empty!");
       window.location.href = "/delivery";
     }
   }, [email, address, deliveryFee, fullName, phone, state, totalFee, city]);
