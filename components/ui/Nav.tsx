@@ -106,9 +106,10 @@ const Nav = () => {
     { name: "Services", path: "/services" },
     { name: "Search", path: "/search/category/all" },
     { name: "Profile", path: "/profile" },
+        { name: "Orders", path: "/orders" },
   ];
 
-  const desktopNavLinks = navLinks.filter((link) => link.name !== "Profile");
+  const desktopNavLinks = navLinks.filter((link) => link.name !== "Profile" && link.name !== "Orders");
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
