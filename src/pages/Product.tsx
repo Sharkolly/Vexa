@@ -40,7 +40,7 @@ const Product = () => {
     data: RelatedData,
     refetch,
     isLoading: isLoadingRelatedData,
-  } = useQueryProduct(`/products/category/${category?.toLowerCase()}`);
+  } = useQueryProduct(`/products/related-category/${category?.toLowerCase()}`);
 
   useEffect(() => {
     refetch();

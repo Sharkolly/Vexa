@@ -48,7 +48,7 @@ type PRODUCT_CATEGORY_TYPE = {
 };
 
 export default function Random() {
-  const { data, isLoading } = useQueryProduct("/products/all");
+  const { data, isLoading } = useQueryProduct("/products/shop");
   const productData: PRODUCT_CATEGORY_TYPE[] = data?.data || [];
 
   const renderStatusBadge = (status: AllProductType["stock"]) => {

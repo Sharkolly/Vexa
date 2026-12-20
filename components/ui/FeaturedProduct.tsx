@@ -6,7 +6,7 @@ import AddToCart from "./AddToCart";
 import Loader from "../Loader";
 
 const FeaturedProduct = () => {
-  const { data, isLoading } = useQueryProduct("/products/min");
+  const { data, isLoading } = useQueryProduct("/products/home-product");
 
   const productItem: AllProductType[] = data?.data || [];
 

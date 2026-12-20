@@ -58,7 +58,7 @@ const DeliveryPage = () => {
       }
     } catch (error) {
       const errorMessage = error as AxiosError<{ message: string }>;
-      toast.error(errorMessage.message)
+      toast.error(errorMessage.message);
     } finally {
       setCalculating(false);
     }
@@ -118,19 +118,16 @@ const DeliveryPage = () => {
     "Zamfara",
   ];
 
-
   const navigateToCheckout = () => {
+    const { email, address, fullName, phone, state, city } = deliveryDetails;
 
+    if (!email || !address || !fullName || !phone || !state || !city) {
+      toast.error("Some of your delivery details are empty!");
+      return;
+    }
 
-      const {email,address,fullName, phone,state,city, } = deliveryDetails;
-    
-        if (!email || !address || !fullName || !phone || !state || !city ) {
-          toast.error("Your delivery address is empty!");
-          return
-        }
-
-        window.location.href = "/delivery";
-  }
+    window.location.href = "/checkout";
+  };
   return (
     <div className="pt-20 pb-24 max-w-[1440px] mx-auto w-full px-4 sm:px-6 md:px-10 xl:px-16 text-slate-800">
       <div className="grid xl:grid-cols-3 gap-8 items-start">
@@ -154,7 +151,7 @@ const DeliveryPage = () => {
                   Email Address
                 </label>
                 <input
-                required
+                  required
                   type="email"
                   placeholder="name@example.com"
                   className="w-full border border-slate-300 rounded-xl p-3 text-sm text-slate-900 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all placeholder:text-slate-400"
@@ -169,7 +166,7 @@ const DeliveryPage = () => {
                   Full Name
                 </label>
                 <input
-                required
+                  required
                   type="text"
                   placeholder="John Doe"
                   className="w-full border border-slate-300 rounded-xl p-3 text-sm text-slate-900 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all placeholder:text-slate-400"
@@ -186,7 +183,7 @@ const DeliveryPage = () => {
                 Phone Number
               </label>
               <input
-              required
+                required
                 type="tel"
                 placeholder="+234 800 000 0000"
                 className="w-full border border-slate-300 rounded-xl p-3 text-sm text-slate-900 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all placeholder:text-slate-400"
@@ -203,7 +200,7 @@ const DeliveryPage = () => {
                   Country
                 </label>
                 <input
-                required
+                  required
                   type="text"
                   value="Nigeria"
                   disabled
@@ -235,7 +232,7 @@ const DeliveryPage = () => {
                   City
                 </label>
                 <input
-                required
+                  required
                   type="text"
                   placeholder="City / Town"
                   className="w-full border border-slate-300 rounded-xl p-3 text-sm text-slate-900 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all placeholder:text-slate-400"
@@ -253,7 +250,7 @@ const DeliveryPage = () => {
                   Street Address
                 </label>
                 <input
-                required
+                  required
                   type="text"
                   placeholder="House number & street name"
                   className="w-full border border-slate-300 rounded-xl p-3 text-sm text-slate-900 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition-all placeholder:text-slate-400"
@@ -290,7 +287,10 @@ const DeliveryPage = () => {
 
           <div className="space-y-4 text-sm">
             <div className="flex justify-between items-center text-slate-600 font-medium">
-              <span>Subtotal ({total?.totalItems || 0} {total?.totalItems === 1 ? "item" : "items"})</span>
+              <span>
+                Subtotal ({total?.totalItems || 0}{" "}
+                {total?.totalItems === 1 ? "item" : "items"})
+              </span>
               <span className="font-mono text-slate-900 font-bold">
                 ₦{total?.totalPrice?.toLocaleString() || 0}
               </span>
@@ -314,18 +314,24 @@ const DeliveryPage = () => {
             <div className="flex justify-between items-center text-base font-bold text-slate-900">
               <span>Total Amount</span>
               <span className="font-mono text-lg text-emerald-700">
-                ₦{(deliveryDetails?.deliveryFee + total?.totalPrice)?.toLocaleString()}
+                ₦
+                {(
+                  deliveryDetails?.deliveryFee + total?.totalPrice
+                )?.toLocaleString()}
               </span>
             </div>
           </div>
 
           {/* ACTION BUTTONS */}
           <div className="mt-7 space-y-3">
-            {deliveryDetails.deliveryFee >= 0 && (              
-                <button onClick={navigateToCheckout} className="w-full py-3.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-700/10 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
-                  <IoBagCheckOutline className="w-5 h-5" />
-                  <span>Proceed to Checkout</span>
-                </button>              
+            {deliveryDetails.deliveryFee >= 0 && (
+              <button
+                onClick={navigateToCheckout}
+                className="w-full py-3.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-700/10 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <IoBagCheckOutline className="w-5 h-5" />
+                <span>Proceed to Checkout</span>
+              </button>
             )}
 
             <button

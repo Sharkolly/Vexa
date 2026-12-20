@@ -58,13 +58,13 @@ const SignUp = () => {
         type?: string;
       }>;
 
-        if (err.response?.status === 429) {
-              toast.error(
-                err.response?.data.message || "Too many requests. Try again later.",
-              );
-      
-              return;
-            }
+      if (err.response?.status === 429) {
+        toast.error(
+          err.response?.data.message || "Too many requests. Try again later.",
+        );
+
+        return;
+      }
 
       setError(err.response?.data?.type || "GENERAL");
       setMessage(
@@ -96,7 +96,7 @@ const SignUp = () => {
 
           <div className="relative z-20 flex items-center gap-3">
             <span className="text-2xl font-black tracking-widest text-white uppercase">
-              VEXA
+              FEXA
             </span>
             <span className="px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-slate-300 uppercase bg-white/10 backdrop-blur-md rounded-full border border-white/10">
               Editorial
