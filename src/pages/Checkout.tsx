@@ -1,5 +1,5 @@
 import { useAuthContextStore } from "../../store/useAuthContext";
-import { useEffect } from "react";
+// import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import SearchNav from "../../components/ui/SearchNav";
 import { Link } from "react-router-dom";

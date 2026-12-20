@@ -69,7 +69,10 @@ export const useQueryUserFunction = () => {
       } catch (error) {
         if (error) {
           const axiosError = error as AxiosError<{ message?: string }>;
-
+          if (axiosError.status === 404) {
+            localStorage.removeItem("token");
+            window.location.href = "/login";
+          }
           if (error instanceof AxiosError && error.response?.status === 429) {
             toast.error(
               error.response?.data?.message ||
