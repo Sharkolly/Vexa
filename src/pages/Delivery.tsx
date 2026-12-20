@@ -118,16 +118,16 @@ const DeliveryPage = () => {
     "Zamfara",
   ];
 
-  const navigateToCheckout = () => {
-    const { email, address, fullName, phone, state, city } = deliveryDetails;
+  // const navigateToCheckout = () => {
+  //   const { email, address, fullName, phone, state, city } = deliveryDetails;
 
-    if (!email || !address || !fullName || !phone || !state || !city) {
-      toast.error("Some of your delivery details are empty!");
-      return;
-    }
-
-    window.location.href = "/checkout";
-  };
+  //   if (!email || !address || !fullName || !phone || !state || !city) {
+  //     toast.error("Some of your delivery details are empty!");
+  //     return;
+  //   } else {
+  //     window.location.href = "/checkout";
+  //   }
+  // };
   return (
     <div className="pt-20 pb-24 max-w-[1440px] mx-auto w-full px-4 sm:px-6 md:px-10 xl:px-16 text-slate-800">
       <div className="grid xl:grid-cols-3 gap-8 items-start">
@@ -325,13 +325,14 @@ const DeliveryPage = () => {
           {/* ACTION BUTTONS */}
           <div className="mt-7 space-y-3">
             {deliveryDetails.deliveryFee >= 0 && (
-              <button
-                onClick={navigateToCheckout}
+              <Link
+              to='/checkout'
+                // onClick={navigateToCheckout}
                 className="w-full py-3.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-700/10 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
               >
                 <IoBagCheckOutline className="w-5 h-5" />
                 <span>Proceed to Checkout</span>
-              </button>
+              </Link>
             )}
 
             <button

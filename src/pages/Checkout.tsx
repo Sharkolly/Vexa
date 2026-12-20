@@ -27,8 +27,22 @@ const CheckoutPage = () => {
   const CartedProduct = useSelector(
     (state: RootState) => state.product.addToCart,
   );
+  const {
+    email,
+    address,
+    // deliveryFee,
+    fullName,
+    phone,
+    state,
+    // totalFee,
+    city,
+  } = deliveryDetails;
 
   const handlePayment = async () => {
+    if (!email || !address || !fullName || !phone || !state || !city) {
+      toast.error("Your delivery address is empty!");
+      return;
+    }
     localStorage.removeItem("DeliveryDetails");
     try {
       if (CartedProduct.length === 0) {
@@ -62,45 +76,34 @@ const CheckoutPage = () => {
     }
   };
 
-  const {
-    email,
-    address,
-    deliveryFee,
-    fullName,
-    phone,
-    state,
-    totalFee,
-    city,
-  } = deliveryDetails;
+  // useEffect(() => {
+  //   if (
+  //     !email ||
+  //     !address ||
+  //     // !deliveryFee ||
+  //     !fullName ||
+  //     !phone ||
+  //     !state ||
+  //     // !totalFee ||
+  //     !city
+  //   ) {
+  //     toast.error("Your delivery address is empty!");
+  //     window.location.href = "/delivery";
+  //   }
+  // }, [email, address, deliveryFee, fullName, phone, state, totalFee, city]);
 
-  useEffect(() => {
-    if (
-      !email ||
-      !address ||
-      // !deliveryFee ||
-      !fullName ||
-      !phone ||
-      !state ||
-      // !totalFee ||
-      !city
-    ) {
-      toast.error("Your delivery address is empty!");
-      window.location.href = "/delivery";
-    }
-  }, [email, address, deliveryFee, fullName, phone, state, totalFee, city]);
-
-  if (
-    !email ||
-    !address ||
-    // !deliveryFee ||
-    !fullName ||
-    !phone ||
-    !state ||
-    // !totalFee ||
-    !city
-  ) {
-    return null;
-  }
+  // if (
+  //   !email ||
+  //   !address ||
+  //   // !deliveryFee ||
+  //   !fullName ||
+  //   !phone ||
+  //   !state ||
+  //   // !totalFee ||
+  //   !city
+  // ) {
+  //   return null;
+  // }
 
   return (
     <div className="pt-20 pb-24 max-w-[1440px] mx-auto w-full px-4 sm:px-6 md:px-10 xl:px-16 text-slate-800">
@@ -314,4 +317,3 @@ const CheckoutPage = () => {
 };
 
 export default CheckoutPage;
-
