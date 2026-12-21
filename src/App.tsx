@@ -6,7 +6,7 @@ import {
   RouterProvider,
 } from "react-router-dom";
 
-import { Toaster } from 'react-hot-toast';
+import { Toaster } from "react-hot-toast";
 const Home = lazy(() => import("./pages/Home"));
 // const AddToCart = lazy(() => import("./pages/AddToCart"));
 const SignIn = lazy(() => import("./pages/auth/SignIn"));
@@ -31,12 +31,14 @@ const Checkout = lazy(() => import("./pages/Checkout"));
 const RedirectRoute = lazy(() => import("../components/RedirectRoute"));
 import Loader from "../components/Loader";
 import PaymentSuccess from "./pages/PaymentSuccess";
+import { RouteErrorBoundary } from "../components/ui/RouteErrorBoundary";
 
 function App() {
   const router = createBrowserRouter(
     createRoutesFromElements(
       <Route>
         <Route
+          errorElement={<RouteErrorBoundary />}
           path="/login"
           element={
             <RedirectRoute>
@@ -46,6 +48,7 @@ function App() {
         />
         <Route
           path="/signup"
+          errorElement={<RouteErrorBoundary/>}
           element={
             <RedirectRoute>
               <SignUp />
@@ -53,6 +56,7 @@ function App() {
           }
         />
         <Route
+        errorElement={<RouteErrorBoundary/>}
           path="/forgot-password"
           element={
             <RedirectRoute>
@@ -60,18 +64,25 @@ function App() {
             </RedirectRoute>
           }
         />
-        <Route path="/" element={<Layout />}>
+        <Route
+          path="/"
+          element={<Layout />}
+          errorElement={<RouteErrorBoundary />}
+        >
           <Route index element={<Home />} />
           <Route path="/services" element={<Services />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 
         <Route path="/" element={<LayoutNoFooter />}>
-          <Route path="/products/:category/:subCategory/:slug/:id" element={<ProductDetails />} />
-       
+          <Route
+            path="/products/:category/:subCategory/:slug/:id"
+            element={<ProductDetails />}
+          />
+
           <Route path="/shop" element={<Shop />} />
           <Route path="/vendor/:id/:businessName" element={<VendorProduct />} />
-        {/*   <Route path="/vendor2/:id" element={<VendorProduct2 />} /> */}
+          {/*   <Route path="/vendor2/:id" element={<VendorProduct2 />} /> */}
           <Route path="/search/category/:category" element={<Search />} />
           <Route
             path="/checkout"
@@ -102,7 +113,7 @@ function App() {
             element={
               <ProtectedRoute>
                 {/* <Delivery /> */}
-              <VendorComingSoon/>
+                <VendorComingSoon />
               </ProtectedRoute>
             }
           />
@@ -110,29 +121,29 @@ function App() {
             path="/orders"
             element={
               <ProtectedRoute>
-                <SuccessfulOrdersPage/>
+                <SuccessfulOrdersPage />
                 {/* <VendorComingSoon/> */}
               </ProtectedRoute>
             }
           />
           <Route path="/cart" element={<Cart />} />
         </Route>
-          <Route
-            path="/payment-callback"
-            element={
-              <ProtectedRoute>
-                <PaymentSuccess />
-              </ProtectedRoute>
-            }
-          />
+        <Route
+          path="/payment-callback"
+          element={
+            <ProtectedRoute>
+              <PaymentSuccess />
+            </ProtectedRoute>
+          }
+        />
       </Route>,
     ),
   );
-// http://localhost:5174/payment-callback?trxref=FEXA-6b1051a97e64cc24baf75558&reference=FEXA-6b1051a97e64cc24baf75558
+  // http://localhost:5174/payment-callback?trxref=FEXA-6b1051a97e64cc24baf75558&reference=FEXA-6b1051a97e64cc24baf75558
   return (
     <Suspense fallback={<Loader />}>
       <RouterProvider router={router} />
-      <Toaster/>
+      <Toaster />
     </Suspense>
   );
 }

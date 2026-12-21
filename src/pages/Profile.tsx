@@ -174,7 +174,7 @@ const Profile = (): React.JSX.Element => {
             {/* Tab 1: Personal Details */}
             {activeTab === "profile" && (
               <div className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
-                <div className="flex items-center justify-between pb-6 border-b border-slate-100 mb-6">
+                <div className="flex items-center justify-between pb-6 border-b border-slate-100 mb-6 max-md:flex-col max-md:items-start max-md:gap-3 ">
                   <div>
                     <h2 className="text-xl font-bold text-slate-900">
                       Personal Details
