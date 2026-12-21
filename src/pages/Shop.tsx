@@ -20,6 +20,7 @@ import { Link } from "react-router-dom";
 import Loader from "../../components/Loader";
 import SearchNav from "../../components/ui/SearchNav";
 import { BiMobile } from "react-icons/bi";
+import { EmptyState } from "../../components/ui/EmptyState";
 
 const categories = [
   { name: "Supermarket", icon: <Apple size={18} />, link: "all" },
@@ -52,36 +53,36 @@ export default function Random() {
   const productData: PRODUCT_CATEGORY_TYPE[] = data?.data || [];
 
   const renderStatusBadge = (status: AllProductType["stock"]) => {
-      switch (status) {
-        case "in_stock":
-          return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              In Stock
-            </span>
-          );
-        case "low_stock":
-          return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 border border-amber-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-              Low Stock
-            </span> 
-          );
-        case "out_of_stock":
-          return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 border border-rose-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-              Out of Stock
-            </span>
-          );
-        default:
-          return null;
-      }
-    };
-  
+    switch (status) {
+      case "in_stock":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            In Stock
+          </span>
+        );
+      case "low_stock":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 border border-amber-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+            Low Stock
+          </span>
+        );
+      case "out_of_stock":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 border border-rose-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+            Out of Stock
+          </span>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <>
-      {isLoading && productData.length === 0 ? (
+      {isLoading ? (
         <Loader />
       ) : (
         <div className="min-h-screen bg-slate-50/50 text-slate-800 antialiased pt-20 pb-24 max-md:pt-16">
@@ -261,124 +262,127 @@ export default function Random() {
                     })}
                   </div> */}
 
-            {productData?.map((productGroup: PRODUCT_CATEGORY_TYPE) => (
-              <div
-                id={productGroup.subCategory}
-                key={productGroup.subCategory}
-                className={`${
-                  productGroup.products.length <= 0 ? "hidden" : "mb-10"
-                }`}
-              >
-                <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden ">
-                  <div className="border-b border-slate-100 p-4 sm:px-6 flex items-center justify-between bg-slate-50/50">
-                    <div className="flex items-center gap-3">
-                      <div className="w-2.5 h-6 rounded-full bg-emerald-600"></div>
-                      <h2 className="text-base sm:text-lg capitalize font-bold text-slate-900 tracking-tight">
-                        {productGroup.subCategory}
-                      </h2>
+            {productData.length === 0 || !productData ? (
+              <EmptyState />
+            ) : (
+              productData.length > 1 &&
+              productData?.map((productGroup: PRODUCT_CATEGORY_TYPE) => (
+                <div
+                  id={productGroup.subCategory}
+                  key={productGroup.subCategory}
+                  className={`${
+                    productGroup.products.length <= 0 ? "hidden" : "mb-10"
+                  }`}
+                >
+                  <section className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden ">
+                    <div className="border-b border-slate-100 p-4 sm:px-6 flex items-center justify-between bg-slate-50/50">
+                      <div className="flex items-center gap-3">
+                        <div className="w-2.5 h-6 rounded-full bg-emerald-600"></div>
+                        <h2 className="text-base sm:text-lg capitalize font-bold text-slate-900 tracking-tight">
+                          {productGroup.subCategory}
+                        </h2>
+                      </div>
+                      <Link
+                        to={`/search/category/${productGroup.subCategory}`}
+                        className="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition-colors"
+                      >
+                        <span>SEE ALL</span>
+                        <ChevronRight size={16} />
+                      </Link>
                     </div>
-                    <Link
-                      to={`/search/category/${productGroup.subCategory}`}
-                      className="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition-colors"
-                    >
-                      <span>SEE ALL</span>
-                      <ChevronRight size={16} />
-                    </Link>
-                  </div>
 
-                  <div className="p-4 sm:p-6 overflow-x-auto scrollbar-none">
-                    <div className="flex gap-4 sm:gap-5 min-w-max items-stretch">
-                      {productGroup.products.map((product) => {
-                        return (
-                          <div
-                            key={product._id}
-                            className={`w-[290px] sm:w-[330px] shrink-0 bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-lg hover:border-slate-300 transition-all duration-300 overflow-hidden group flex flex-col justify-between `}
-                          >
-                            <div className="relative w-full aspect-square bg-slate-50 overflow-hidden border-b border-slate-100">
-                              <span className="absolute top-3 right-3 bg-rose-500 text-white font-bold text-[11px] px-2 py-0.5 rounded-full shadow-xs z-10">
-                                -
-                                {product.discount ||
-                                  Math.ceil(Math.random() * 40)}
-                                %
-                              </span>
+                    <div className="p-4 sm:p-6 overflow-x-auto scrollbar-none">
+                      <div className="flex gap-4 sm:gap-5 min-w-max items-stretch">
+                        {productGroup.products.map((product) => {
+                          return (
+                            <div
+                              key={product._id}
+                              className={`w-[290px] sm:w-[330px] shrink-0 bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-lg hover:border-slate-300 transition-all duration-300 overflow-hidden group flex flex-col justify-between `}
+                            >
+                              <div className="relative w-full aspect-square bg-slate-50 overflow-hidden border-b border-slate-100">
+                                <span className="absolute top-3 right-3 bg-rose-500 text-white font-bold text-[11px] px-2 py-0.5 rounded-full shadow-xs z-10">
+                                  -
+                                  {product.discount ||
+                                    Math.ceil(Math.random() * 40)}
+                                  %
+                                </span>
 
-                                  <span className='absolute top-2  left-3'>
-                                     {renderStatusBadge(
-                          product.stock,
-                          // product.stockQuantity,
-                        )}
-                                  </span>
+                                <span className="absolute top-2  left-3">
+                                  {renderStatusBadge(
+                                    product.stock,
+                                    // product.stockQuantity,
+                                  )}
+                                </span>
 
-                              <Link
-                                to={`/products/${product.category.toLowerCase()}/${product.subCategory}/${
-                                  product.slug
-                                }/${product._id}`}
-                                className="w-full h-full block"
-                              >
-                                <img
-                                  src={resolveImage(product?.images[0], "")}
-                                  alt={product.name}
-                                  className="w-full h-full object-cover group-hover:sale-105 transition-transform duration-300"
-                                />
-                              </Link>
-                            </div>
-
-                            <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between">
-                              <div>
-                                <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider mb-1">
-                                  {product.subCategory}
-                                </p>
                                 <Link
                                   to={`/products/${product.category.toLowerCase()}/${product.subCategory}/${
                                     product.slug
                                   }/${product._id}`}
+                                  className="w-full h-full block"
                                 >
-                                  <h3 className="text-sm font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-2 min-h-[40px] leading-snug">
-                                    {product.name}
-                                  </h3>
+                                  <img
+                                    src={resolveImage(product?.images[0], "")}
+                                    alt={product.name}
+                                    className="w-full h-full object-cover group-hover:sale-105 transition-transform duration-300"
+                                  />
                                 </Link>
                               </div>
 
-                              <div className="mt-3">
-                                <div className="flex justify-between items-center">
-                                  <span className='flex items-baseline gap-2'>
-                                    <span className="font-mono font-bold text-base text-slate-900">
-                                      ₦{product.price?.toLocaleString()}
-                                    </span>
-                                    <span className="font-mono text-xs text-slate-400 line-through">
-                                      ₦
-                                      {(product.price * 1.15).toLocaleString(
-                                        undefined,
-                                        { maximumFractionDigits: 0 },
-                                      )}
-                                    </span>
-                                  </span>
-
-                              
+                              <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between">
+                                <div>
+                                  <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider mb-1">
+                                    {product.subCategory}
+                                  </p>
+                                  <Link
+                                    to={`/products/${product.category.toLowerCase()}/${product.subCategory}/${
+                                      product.slug
+                                    }/${product._id}`}
+                                  >
+                                    <h3 className="text-sm font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-2 min-h-[40px] leading-snug">
+                                      {product.name}
+                                    </h3>
+                                  </Link>
                                 </div>
 
-                                <AddToCart
-                                  AddToCartClassName="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 mt-4 rounded-xl shadow-xs hover:shadow-md transition-all active:scale-[0.98] text-xs sm:text-sm flex items-center gap-2 justify-center cursor-pointer"
-                                  quantityNumberStyle="w-full flex justify-between items-center mt-4 border border-slate-200 rounded-xl py-1.5 px-3 bg-slate-50 text-slate-900 font-mono text-xs"
-                                  quantity={product?.quantity}
-                                  _id={product?._id ?? ""}
-                                  subCategory={product?.subCategory ?? ""}
-                                  category={product?.category}
-                                  price={product?.price}
-                                  image={resolveImage(product?.images[0], "")}
-                                  name={product?.name}
-                                  slug={product?.slug}
-                                />
+                                <div className="mt-3">
+                                  <div className="flex justify-between items-center">
+                                    <span className="flex items-baseline gap-2">
+                                      <span className="font-mono font-bold text-base text-slate-900">
+                                        ₦{product.price?.toLocaleString()}
+                                      </span>
+                                      <span className="font-mono text-xs text-slate-400 line-through">
+                                        ₦
+                                        {(product.price * 1.15).toLocaleString(
+                                          undefined,
+                                          { maximumFractionDigits: 0 },
+                                        )}
+                                      </span>
+                                    </span>
+                                  </div>
+
+                                  <AddToCart
+                                    AddToCartClassName="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 mt-4 rounded-xl shadow-xs hover:shadow-md transition-all active:scale-[0.98] text-xs sm:text-sm flex items-center gap-2 justify-center cursor-pointer"
+                                    quantityNumberStyle="w-full flex justify-between items-center mt-4 border border-slate-200 rounded-xl py-1.5 px-3 bg-slate-50 text-slate-900 font-mono text-xs"
+                                    quantity={product?.quantity}
+                                    _id={product?._id ?? ""}
+                                    subCategory={product?.subCategory ?? ""}
+                                    category={product?.category}
+                                    price={product?.price}
+                                    image={resolveImage(product?.images[0], "")}
+                                    name={product?.name}
+                                    slug={product?.slug}
+                                  />
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                </section>
-              </div>
-            ))}
+                  </section>
+                </div>
+              ))
+            )}
           </main>
 
           <SearchNav />

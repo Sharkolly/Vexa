@@ -8,8 +8,15 @@ import { postLoginForm } from "../api/post";
 import { fetchProductsByCategory, getRequest } from "../api/get";
 
 import { AxiosError } from "axios";
+import { isAxiosError } from "axios";
 import API from "../api/api";
 import toast from "react-hot-toast";
+
+type ApiErrorBody = {
+  message?: string;
+  status?: boolean;
+  type?: string;
+};
 // import Swal from "sweetalert2";
 
 //get user
@@ -67,6 +74,7 @@ export const useQueryUserFunction = () => {
         });
         return response.data;
       } catch (error) {
+        
         if (error) {
           const axiosError = error as AxiosError<{ message?: string }>;
           if (axiosError.status === 404) {
@@ -96,14 +104,22 @@ export const useQueryProduct = (url: string, queryKey?: string) => {
     queryFn: async (context) => {
       try {
         return await getRequest(context);
-      } catch (error: unknown) {
-        if (error instanceof AxiosError && error.response?.status === 429) {
-          toast.error(
-            error.response?.data?.message ||
-              "Too many requests. Try again later.",
-          );
-        }
-        // throw error;
+      } catch (err: unknown) {
+        console.log(err);
+        const axiosErr = isAxiosError<ApiErrorBody>(err)
+          ? (err as AxiosError<ApiErrorBody>)
+          : null;
+
+        const status = axiosErr?.response?.status;
+        const message =
+          status === 429
+            ? axiosErr?.response?.data?.message ||
+              "Too many requests. Try again later."
+            : axiosErr?.response?.data?.message ||
+              "An unexpected error occurred.";
+
+        toast.error(message);
+        throw err; // ✅ lets React Query set isError & error properly
       }
     },
   });
