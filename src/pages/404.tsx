@@ -7,21 +7,21 @@ const CATEGORIES = [
   {
     title: "Tech & Electronics",
     subtitle: "Innovation & Devices",
-    href: "/search?category=Electronics",
+    href: "/search/category/phones",
     alt: "Tech Category",
     src: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=800&auto=format&fit=crop",
   },
   {
     title: "Fashion & Apparel",
     subtitle: "Curated Style",
-    href: "/search?category=Fashion",
+    href: "/search/category/womens-clothing",
     alt: "Fashion Category",
     src: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=800&auto=format&fit=crop",
   },
   {
     title: "Footwear & Shoes",
     subtitle: "Premium Comfort",
-    href: "/search?category=Shoes",
+    href: "/search/category/shoes",
     alt: "Shoes Category",
     src: "https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=800&auto=format&fit=crop",
   },
@@ -84,7 +84,7 @@ const NotFound = () => {
 
             <form
               onSubmit={handleSearch}
-              className="w-full flex items-center gap-2 flex-1"
+              className="w-full hidden flex items-center gap-2 flex-1"
             >
               <div className="relative w-full flex items-center bg-white rounded-xl border border-slate-200 shadow-xs focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/20 transition-all">
                 <Search className="text-slate-400 w-5 h-5 absolute left-3.5 pointer-events-none" />
