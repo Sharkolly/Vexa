@@ -19,10 +19,10 @@ const STATS: StatItem[] = [
   },
   {
     icon: Star,
-    targetValue: 99,
-    suffix: "%",
-    label: "Positive Reviews",
-    sublabel: "5-star rating average",
+    targetValue: 36,
+    suffix: "+ FCT",
+    label: "Delivery",
+    sublabel: "states your products can be delivered to",
   },
   {
     icon: PackageCheck,
@@ -81,7 +81,7 @@ const AnimatedStatCard = ({
   };
 
   return (
-    <div className="group relative bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 text-center shadow-xs hover:shadow-xl hover:border-emerald-300 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center">
+    <div className="group relative bg-white rounded-2xl border border-slate-200/80 p-6  sm:p-8 text-center shadow-xs hover:shadow-xl hover:border-emerald-300 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center">
       {/* Icon Badge */}
       <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4 group-hover:bg-emerald-700 group-hover:text-white transition-colors duration-300 shadow-xs">
         <IconComponent className="w-6 h-6 stroke-[2]" />
@@ -129,7 +129,7 @@ const CountUpPage = () => {
   return (
     <section
       ref={sectionRef}
-      className="w-[90%] max-md:w-[95%]  mx-auto px-2 sm:px-6 lg:px-8 py-12 sm:py-16"
+      className="w-[90%] max-md:w-[98%]  mx-auto px-2 sm:px-6 lg:px-8 py-12 sm:py-16"
     >
       <div className="bg-slate-50/80 rounded-3xl border border-slate-200/70 max-md:py-4.5 max-[500px]:px-1.5 max-md:px-4  sm:p-10 lg:p-12 shadow-xs">
         {/* Section Header */}

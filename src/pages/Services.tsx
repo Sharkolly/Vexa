@@ -21,17 +21,20 @@ const ITEMS_PER_PAGE = 6;
 
 const CATEGORY_OPTIONS = [
   "Graphics Design",
-  "Website Creation",
+  "Website and Apps Creation",
   "Brand Identity",
-  "UI/UX Audit",
+  "UI/UX Designs",
+  "Videography",
+  "Copywriting",
 ];
 
 const Services = (): React.JSX.Element => {
-  // State
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("recommended");
-  const [favorites, setFavorites] = useState<Record<string | number, boolean>>({});
+  const [favorites, setFavorites] = useState<Record<string | number, boolean>>(
+    {},
+  );
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
   const [openSections, setOpenSections] = useState({
@@ -40,27 +43,23 @@ const Services = (): React.JSX.Element => {
     delivery: false,
   });
 
-  // Toggle Category Checkbox
   const handleCategoryChange = (category: string) => {
     setSelectedCategories((prev) =>
       prev.includes(category)
         ? prev.filter((c) => c !== category)
-        : [...prev, category]
+        : [...prev, category],
     );
     setCurrentPage(1);
   };
 
-  // Toggle Favorites
   const toggleFavorite = (id: string | number) => {
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  // Toggle Accordion Sections
   const toggleSection = (section: keyof typeof openSections) => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  // Reset Filters
   const resetFilters = () => {
     setSelectedCategories([]);
     setSearchQuery("");
@@ -68,7 +67,6 @@ const Services = (): React.JSX.Element => {
     setCurrentPage(1);
   };
 
-  // Filtered & Sorted Services Logic
   const filteredServices = useMemo(() => {
     return servicesData
       .filter((service) => {
@@ -77,7 +75,7 @@ const Services = (): React.JSX.Element => {
           selectedCategories.some(
             (cat) =>
               service.category?.toLowerCase().includes(cat.toLowerCase()) ||
-              service.title?.toLowerCase().includes(cat.toLowerCase())
+              service.title?.toLowerCase().includes(cat.toLowerCase()),
           );
 
         const matchesSearch =
@@ -89,11 +87,10 @@ const Services = (): React.JSX.Element => {
       .sort((a, b) => {
         if (sortBy === "low-to-high") return a.price - b.price;
         if (sortBy === "high-to-low") return b.price - a.price;
-        return 0; // "recommended" / default
+        return 0;
       });
   }, [selectedCategories, searchQuery, sortBy]);
 
-  // Pagination Logic
   const totalPages = Math.ceil(filteredServices.length / ITEMS_PER_PAGE) || 1;
   const paginatedServices = useMemo(() => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -102,9 +99,6 @@ const Services = (): React.JSX.Element => {
 
   return (
     <div className="bg-slate-50 text-slate-900 font-sans min-h-screen mt-17">
-
-
-
       <section className="relative min-h-[480px] lg:h-[540px] flex items-center overflow-hidden bg-slate-900 text-white">
         <div className="absolute inset-0 z-0">
           <img
@@ -125,7 +119,9 @@ const Services = (): React.JSX.Element => {
               Elevate Your Brand Through Design & Tech.
             </h1>
             <p className="text-base sm:text-lg text-slate-300 max-w-xl mb-8 leading-relaxed">
-              Bespoke digital services tailored for the modern enterprise. From visionary Graphics Design to seamless Website Creation, we engineer excellence.
+              Bespoke digital services tailored for the modern enterprise. From
+              visionary Graphics Design, Videography, UI/UX Designs to seamless Website and Apps Creation, we
+              engineer excellence.
             </p>
             <div className="flex flex-wrap gap-4">
               <button className="px-7 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl shadow-lg shadow-emerald-600/30 transition-all active:scale-95 flex items-center gap-2 cursor-pointer">
@@ -195,8 +191,12 @@ const Services = (): React.JSX.Element => {
           </div>
         </div>
 
-        <motion.div className="flex flex-col lg:flex-row gap-8"
-          whileInView={{ opacity: 1 }} initial={{ opacity: 0}}   transition={{ duration: 1.3 }} >
+        <motion.div
+          className="flex flex-col lg:flex-row gap-8"
+          whileInView={{ opacity: 1 }}
+          initial={{ opacity: 0 }}
+          transition={{ duration: 1.3 }}
+        >
           <aside className="hidden lg:block w-64 flex-shrink-0">
             <div className="sticky top-28 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs space-y-6">
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">
@@ -280,7 +280,7 @@ const Services = (): React.JSX.Element => {
                 </button>
                 {openSections.delivery && (
                   <p className="text-xs text-slate-400 mt-2">
-                    Standard delivery 3 - 14 business days.
+                    Standard delivery 14 - 28 business days.
                   </p>
                 )}
               </div>
@@ -289,7 +289,11 @@ const Services = (): React.JSX.Element => {
 
           <div className="flex-1 min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-6">
-              Showing <span className="text-slate-900 font-bold">{filteredServices.length}</span> services found
+              Showing{" "}
+              <span className="text-slate-900 font-bold">
+                {filteredServices.length}
+              </span>{" "}
+              services found
             </p>
 
             {filteredServices.length === 0 ? (
@@ -358,7 +362,10 @@ const Services = (): React.JSX.Element => {
                               Starting Price
                             </span>
                             <span className="font-extrabold text-lg text-slate-900">
-                              ${service.price ? service.price.toLocaleString() : "Custom"}
+                              $
+                              {service.price
+                                ? service.price.toLocaleString()
+                                : "Custom"}
                             </span>
                           </div>
                           <button className="px-4 py-2 bg-emerald-800  hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold uppercase transition-colors duration-200 cursor-pointer">
@@ -382,23 +389,27 @@ const Services = (): React.JSX.Element => {
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`w-10 h-10 rounded-xl font-bold text-xs transition-colors cursor-pointer ${
-                      currentPage === page
-                        ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
-                        : "border border-slate-200 text-slate-600 hover:bg-slate-100"
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (page) => (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`w-10 h-10 rounded-xl font-bold text-xs transition-colors cursor-pointer ${
+                        currentPage === page
+                          ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
+                          : "border border-slate-200 text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ),
+                )}
 
                 <button
                   disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                  onClick={() =>
+                    setCurrentPage((p) => Math.min(p + 1, totalPages))
+                  }
                   className="w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -424,7 +435,8 @@ const Services = (): React.JSX.Element => {
                 <span className="text-emerald-600">trusted by innovators.</span>
               </h2>
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                We don't just build websites and design logos; we engineer digital experiences that drive market leadership.
+                We don't just build websites and design logos; we engineer
+                digital experiences that drive market leadership.
               </p>
             </div>
             <button className="px-7 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold transition-all active:scale-95 shadow-md shadow-emerald-600/20 cursor-pointer self-start lg:self-auto">
@@ -437,9 +449,12 @@ const Services = (): React.JSX.Element => {
               <div className="w-12 h-12 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 mb-6">
                 <Zap className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-xl mb-3 text-slate-900">Precision First</h4>
+              <h4 className="font-bold text-xl mb-3 text-slate-900">
+                Precision First
+              </h4>
               <p className="text-slate-600 text-sm leading-relaxed">
-                Every pixel is deliberate. Every line of code is optimized for maximum performance and clarity.
+                Every pixel is deliberate. Every line of code is optimized for
+                maximum performance and clarity.
               </p>
             </div>
 
@@ -447,9 +462,12 @@ const Services = (): React.JSX.Element => {
               <div className="w-12 h-12 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 mb-6">
                 <Sparkles className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-xl mb-3 text-slate-900">Creative Mastery</h4>
+              <h4 className="font-bold text-xl mb-3 text-slate-900">
+                Creative Mastery
+              </h4>
               <p className="text-slate-600 text-sm leading-relaxed">
-                Artistic vision meets business strategy. Our designs don't just look good; they solve real problems.
+                Artistic vision meets business strategy. Our designs don't just
+                look good; they solve real problems.
               </p>
             </div>
 
@@ -457,9 +475,12 @@ const Services = (): React.JSX.Element => {
               <div className="w-12 h-12 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 mb-6">
                 <ShieldCheck className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-xl mb-3 text-slate-900">Rock-Solid Trust</h4>
+              <h4 className="font-bold text-xl mb-3 text-slate-900">
+                Rock-Solid Trust
+              </h4>
               <p className="text-slate-600 text-sm leading-relaxed">
-                From initial wireframe to final launch, your vision is protected by our quality standards.
+                From initial wireframe to final launch, your vision is protected
+                by our quality standards.
               </p>
             </div>
           </div>
@@ -488,7 +509,9 @@ const Services = (): React.JSX.Element => {
               </div>
 
               <div className="space-y-4">
-                <h4 className="font-semibold text-slate-800 text-sm">Service Type</h4>
+                <h4 className="font-semibold text-slate-800 text-sm">
+                  Service Type
+                </h4>
                 <div className="space-y-3">
                   {CATEGORY_OPTIONS.map((category) => (
                     <label
@@ -529,4 +552,4 @@ const Services = (): React.JSX.Element => {
   );
 };
 
-export default Services; 
+export default Services;

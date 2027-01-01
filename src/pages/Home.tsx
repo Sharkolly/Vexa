@@ -79,7 +79,7 @@ const Home = () => {
 
   const prevSlide = useCallback(() => {
     setCurrentSlide(
-      (prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length
+      (prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length,
     );
   }, []);
 
@@ -121,8 +121,6 @@ const Home = () => {
             <span>⚡ New Arrivals Every Week</span>
             <span>💳 Fast & Secure Checkout</span>
           </div>
-
-          
         </div>
       </div>
 
@@ -148,7 +146,7 @@ const Home = () => {
                 src={slide.image}
                 alt={slide.title}
                 className={`w-full h-full object-cover transition-transform duration-10000 ease-out ${
-                  isActive ? "scale-105" : "scale-100"
+                  isActive ? "scale-120" : "scale-100"
                 }`}
               />
               <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/70 to-slate-950/30" />

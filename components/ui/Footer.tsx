@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { MdArrowForward, MdCheckCircle } from "react-icons/md";
-import { FaInstagram, FaTwitter, FaGithub, FaLinkedin } from "react-icons/fa";
+import { FaInstagram, FaGithub, FaLinkedin, FaWhatsapp } from "react-icons/fa";
+import { RiTwitterXLine } from "react-icons/ri";
 
 // SVG Logo Component (Configured for Dark Footer Background)
 const FexaLogo = ({
@@ -33,7 +34,14 @@ const FexaLogo = ({
         strokeWidth="9"
         strokeLinecap="round"
       />
-      <rect x="25" y="42" width="18" height="85" rx="6" fill="url(#fexaGradFooter)" />
+      <rect
+        x="25"
+        y="42"
+        width="18"
+        height="85"
+        rx="6"
+        fill="url(#fexaGradFooter)"
+      />
       <path
         d="M 43 42 H 105 C 111 42, 114 48, 110 54 L 98 72 C 95 76, 89 78, 82 78 H 43 V 42 Z"
         fill="url(#fexaGradFooter)"
@@ -62,7 +70,9 @@ const FexaLogo = ({
 
 const Footer = () => {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubscribe = (e: React.FormEvent) => {
@@ -85,7 +95,8 @@ const Footer = () => {
 
   const shopLinks = [
     { name: "Cars", path: "/search/category/cars" },
-    { name: "Phones & Laptops", path: "/search/category/phones" },
+    { name: "Phones", path: "/search/category/phones" },
+    { name: "Laptops", path: "/search/category/laptops" },
     { name: "Women's Fashion", path: "/search/category/womens-fashion" },
     { name: "Games", path: "/search/category/video-games" },
   ];
@@ -94,7 +105,8 @@ const Footer = () => {
     { name: "Graphics Design", path: "/services" },
     { name: "Web Development", path: "/services" },
     { name: "Copywriting", path: "/services" },
-    { name: "Fexa Membership", path: "/services" },
+    { name: "UI/UX Design", path: "/services" },
+    { name: "Videography", path: "/services" },
     { name: "Support Center", path: "/services" },
   ];
 
@@ -105,25 +117,66 @@ const Footer = () => {
   ];
 
   const socialLinks = [
-    { icon: FaTwitter, href: "https://twitter.com", label: "Twitter" },
-    { icon: FaInstagram, href: "https://instagram.com", label: "Instagram" },
-    { icon: FaLinkedin, href: "https://linkedin.com", label: "LinkedIn" },
-    { icon: FaGithub, href: "https://github.com", label: "GitHub" },
+    {
+      icon: RiTwitterXLine,
+      href: "https://twitter.com",
+      label: "Twitter",
+      bgColor: "bg-black",
+      hoverBg: "slate-700",
+      color: "white",
+    },
+    {
+      icon: FaInstagram,
+      href: "https://instagram.com",
+      label: "Instagram",
+      bgColor: "bg-red-600",
+      hoverBg: "red-700",
+      color: "white",
+    },
+    {
+      icon: FaWhatsapp,
+      href: "https://wa.link/07035439642",
+      label: "Whatsapp",
+      bgcColor: "bg-green-700",
+      hoverBg: "emerald-700",
+      color: "white",
+    },
+    {
+      icon: FaLinkedin,
+      href: "https://linkedin.com",
+      label: "LinkedIn",
+      bgColor: "bg-blue-500",
+      hoverBg: "blue-700",
+      color: "white",
+    },
+    {
+      icon: FaGithub,
+      href: "https://github.com",
+      label: "GitHub",
+      bgcColor: "bg-black",
+      hoverBg: "slate-700",
+      color: "white",
+    },
   ];
 
   return (
-    <footer className="w-full bg-slate-950 text-slate-300 border-t border-slate-800/80 pt-16 pb-12">
+    <footer className="w-full bg-slate-950 text-slate-300 border-t border-slate-800/80 pt-16 pb-12 max-md:pt-12">
       <div className="w-[90%]  max-xl:w-[95%] mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-16 border-b border-slate-800/80">
-          
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-16 border-b border-slate-800/80 max-md:flex max-md:flex-col max-md:w-full">
           {/* Brand Info */}
           <div className="col-span-full md:col-span-4 flex flex-col justify-between">
             <div>
-              <NavLink to="/" className="inline-block group" aria-label="FEXA Home">
+              <NavLink
+                to="/"
+                className="inline-block group"
+                aria-label="FEXA Home"
+              >
                 <FexaLogo isDark={true} />
               </NavLink>
               <p className="text-slate-400 text-sm leading-relaxed max-w-lg max-md:w-full mt-4">
-                Redefining modern e-commerce through technical precision and editorial style. Your premier destination for curated tech, fashion, and digital services.
+                Redefining modern e-commerce through technical precision and
+                editorial style. Your premier destination for curated tech,
+                fashion, and digital services.
               </p>
             </div>
 
@@ -135,12 +188,13 @@ const Footer = () => {
                   <a
                     key={idx}
                     href={social.href}
+                    style={{ color: social.color }}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.label}
-                    className="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-emerald-700 hover:border-emerald-600 transition-all duration-300 transform hover:-translate-y-1 shadow-sm"
+                    className={`w-10 h-10 rounded-full  border border-slate-800 flex items-center justify-center hover:bg-${social.hoverBg} hover:border-white  transition-all duration-300 transform hover:-translate-y-1 shadow-sm ${social.bgColor}`}
                   >
-                    <Icon className="text-base" />
+                    <Icon className={`text-base`} />
                   </a>
                 );
               })}
@@ -191,7 +245,8 @@ const Footer = () => {
               Newsletter
             </h5>
             <p className="text-slate-400 text-sm mb-6 leading-relaxed">
-              Subscribe to receive first access to limited product drops, discount codes, and insider updates.
+              Subscribe to receive first access to limited product drops,
+              discount codes, and insider updates.
             </p>
 
             {status === "success" ? (
