@@ -51,7 +51,7 @@ const RelatedProduct = ({ relatedData }: RelatedProductProps) => {
 
             return (
               <div
-                className="w-[270px] shrink-0 md:w-full snap-start group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between"
+                className={`w-[270px]  ${product?.disabled && 'hidden'} shrink-0 md:w-full snap-start group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between`}
                 key={product._id || index}
               >
                 <div>
@@ -66,7 +66,7 @@ const RelatedProduct = ({ relatedData }: RelatedProductProps) => {
                     </Link>
 
                     {/* Discount Tag */}
-                    <span className="absolute top-3 left-3 bg-rose-500 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                    <span className="absolute top-3 hidden left-3 bg-rose-500 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-sm">
                       -15% OFF
                     </span>
 
@@ -74,7 +74,7 @@ const RelatedProduct = ({ relatedData }: RelatedProductProps) => {
                     <button
                       type="button"
                       aria-label="Add to Wishlist"
-                      className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm p-2 rounded-full text-slate-600 hover:text-rose-500 hover:bg-white transition-all shadow-sm"
+                      className="absolute top-3 hidden right-3 bg-white/90 backdrop-blur-sm p-2 rounded-full text-slate-600 hover:text-rose-500 hover:bg-white transition-all shadow-sm"
                     >
                       <FiHeart className="w-4 h-4" />
                     </button>
