@@ -51,7 +51,7 @@ const RelatedProduct = ({ relatedData }: RelatedProductProps) => {
 
             return (
               <div
-                className={`w-[270px]  ${product?.disabled && 'hidden'} shrink-0 md:w-full snap-start group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between`}
+                className={`w-[270px]  ${product?.disabled == true && 'hidden'} shrink-0 md:w-full snap-start group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between`}
                 key={product._id || index}
               >
                 <div>
